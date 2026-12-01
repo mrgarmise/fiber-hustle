@@ -2,7 +2,7 @@
 class Game{
 constructor(r=Math.random){this.r=r;this.reset()}
 reset(){Object.assign(this,{state:'play',score:0,corner:1,actors:[],next:.5,trade:null,clock:0,msg:'',msgTime:0});this.spawn('buyer',1,320)}
-spawn(kind,dir,x){let a={kind,dir,x:x??(dir===1?-35:995),speed:65+this.r()*35+Math.min(40,this.score/200+this.corner*3),phase:this.r()*7,style:Math.floor(this.r()*5),wait:0,done:false};this.actors.push(a);return a}
+spawn(kind,dir,x){let a={kind,dir,x:x??(dir===1?-35:995),speed:65+this.r()*35+Math.min(40,this.score/200+this.corner*3),phase:this.r()*7,style:Math.floor(this.r()*5),skin:Math.floor(this.r()*12),wait:0,done:false};this.actors.push(a);return a}
 say(m){this.msg=m;this.msgTime=1.5}
 buyer(){return this.actors.filter(a=>a.kind==='buyer'&&!a.done&&Math.abs(a.x-480)<85).sort((a,b)=>Math.abs(a.x-480)-Math.abs(b.x-480))[0]}
 sell(){if(this.state!=='play')return false;if(this.trade){this.trade.a.done=true;this.trade=null;this.say('Never mind!');return true}let a=this.buyer();if(!a){this.say('No customer nearby');return false}this.trade={a,t:0};this.say('Psst!');return true}
