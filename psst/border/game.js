@@ -6,7 +6,7 @@ class BorderGame{
  reset(){this.p={x:480,y:260,hp:5,pack:0,cd:0,shield:0};this.state='play';this.elapsed=0;this.enemies=[];this.packets=[];this.fx=[];this.round=1;this.capacity=12;this.crossings=0;this.side=0;this.spawnClock=0;
  for(let side of [-1,1])for(let i=0;i<5;i++){this.spawn(side,i);this.packets.push({x:side===-1?90+i%2*145:870-i%2*145,y:95+i*89,side});}
  }
- spawn(side,i=0){const x=side===-1?100+this.rng()*240:620+this.rng()*240,y=80+this.rng()*360;this.enemies.push({x,y,side,hx:x,hy:y,cd:0,stun:0,alert:false,phase:this.rng()*6,style:i%3})}
+ spawn(side,i=0){const x=side===-1?100+this.rng()*240:620+this.rng()*240,y=80+this.rng()*360;this.enemies.push({x,y,side,hx:x,hy:y,cd:0,stun:0,alert:false,phase:this.rng()*6,style:i%3,skin:Math.floor(this.rng()*12)})}
  effect(x,y,text){this.fx.push({x,y,text,t:.65})}
  move(o,dx,dy,s,dt){let d=Math.hypot(dx,dy);if(d>.01){o.x=clamp(o.x+dx/d*s*dt,24,936);o.y=clamp(o.y+dy/d*s*dt,45,496)}}
  bump(){if(this.state!=='play'||this.p.cd>0)return false;this.p.cd=.65;let hit=false;for(const e of this.enemies){if(e.stun<=0&&dist(e,this.p)<50){e.stun=3.2;e.alert=false;hit=true;this.effect(e.x,e.y-20,'BONK!');this.packets.push({x:clamp(e.x+22,28,930),y:clamp(e.y+10,50,490),side:e.side})}}if(!hit)this.effect(this.p.x,this.p.y-22,'WHOOSH');return hit}
