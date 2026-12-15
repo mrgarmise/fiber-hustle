@@ -1,0 +1,384 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phonics Dice data credits</title><style>body{max-width:900px;margin:auto;padding:24px;font:16px/1.5 system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><a href="./">Back to Phonics Dice</a><h1>Data credits and license notices</h1><p>The game uses a reduced pronunciation and vocabulary dataset from the original M01 digital laboratory. No private reviewer metadata is included.</p><footer>Offline · M01 design review &nbsp; / &nbsp; CMUdict · SCOWL · Lingevo / OANC · CEFR-J 1.5
+<details open><summary>Data credits and terms</summary><p>Contains data derived from the Open American National Corpus (OANC), https://anc.org/data/oanc/ via Lingevo (lingevo.com). The CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies. Via Open Language Profiles, original retrieval 2020-01-20. CMUdict distributed with cmudict 1.1.3. SCOWL 2020.12.07.</p><pre># Open Language Profiles — English datasets from CEFR-J
+
+This repository contains English profile datasets kindly provided by [the CEFR-J project](http://www.cefr-j.org/).
+
+This dataset contains the following files:
+
+* [CEFR-J Vocabulary Profile (ver 1.5)](https://github.com/openlanguageprofiles/olp-en-cefrj/blob/master/cefrj-vocabulary-profile-1.5.csv) — vocabulary list annotated with CEFR-J levels
+* [Octanove Vocabulary Profile C1/C2 (ver 1.0)](https://github.com/openlanguageprofiles/olp-en-cefrj/blob/master/octanove-vocabulary-profile-c1c2-1.0.csv) — vocabulary list annotated with CEFR-J levels (for C1/C2 levels), created by [Octanove Labs](http://www.octanove.com/)
+* [CEFR-J Grammar Profile (ver 20180315)](https://github.com/openlanguageprofiles/olp-en-cefrj/blob/master/cefrj-grammar-profile-20180315.csv) — grammatical item list annotated with CEFR-J levels (and a couple other frameworks)
+
+Note that the Grammar Profile is only partially translated from the original Japanese version. We thank the CEFR-J project for providing the dataset.
+
+## Terms of use
+
+CEFR-J vocabulary and grammar profile datasets can be used for research and commercial purposes with no charge, provided that you cite the dataset properly. The copyright belongs to Tono Laboratory at TUFS (Tokyo University of Foreign Studies). Neither CEFR-J nor Open Language Profiles is responsible or liable for any inaccuracies in the dataset or any damage resulting from using the dataset.
+
+The Octanove Vocabulary Profile for C1/C2 levels can be used under a [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## References
+
+* The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020.
+* The CEFR-J Grammar Profile Version 20180315. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020.
+
+
+Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+   The contents of this file are deemed to be source code.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in
+   the documentation and/or other materials provided with the
+   distribution.
+
+This work was supported in part by funding from the Defense Advanced
+Research Projects Agency, the Office of Naval Research and the National
+Science Foundation of the United States of America, and by member
+companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge
+the contributions of many volunteers to the expansion and improvement of
+this dictionary.
+
+THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY ``AS IS&#x27;&#x27; AND
+ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY
+NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+# Word lists derived from the OANC
+
+Offered to the American National Corpus project by Lingevo (https://lingevo.com).
+
+Built from the OANC_GrAF release (September 2026), https://anc.org/data/oanc/. Built 2026-11-01.
+
+## Licence and credit
+
+Offered under the same terms as the OANC (unrestricted use, including commercial use). If you host or redistribute
+these files, please credit: **Lingevo (lingevo.com)**. Please keep the OANC credit too:
+&quot;Contains data derived from the Open American National Corpus (OANC), https://anc.org/data/oanc/&quot;.
+
+## What is in this zip
+
+| File | Contents |
+|---|---|
+| `oanc_wordfreq_written.csv` | Lemma frequency list for written English, by part of speech and genre. 31,754 rows. |
+| `oanc_wordfreq_spoken.csv` | Word frequency list for spoken English (word forms, not lemmas). 11,155 rows. |
+| `oanc_collocations.json` | Word-partner (collocation) statistics for 6,323 headwords, by part of speech. |
+| `build_oanc.py` | The Python script that builds all of the above from the OANC text. |
+
+## Which texts were used
+
+- **Written (frequency list and word partners):** Slate (genre `magazine`), Verbatim and the OUP non-fiction essays
+  (`academic`), Berlitz travel guides (`travel`), the government web pages and the 9/11 Commission report
+  (`government`), the Eggan serial novel (`fiction`) and the ICIC fundraising letters (`letters`).
+  Left out: the biomedical journals (BioMed Central, PLOS).
+- **Spoken (spoken frequency list only):** Switchboard telephone conversations and the Charlotte face-to-face
+  conversations.
+- Sentences were re-joined from the hard-wrapped text, de-duplicated, and filtered to remove obvious garbage
+  (very short or very long sentences, stray symbols, odd punctuation). About 3.9 million written tokens were counted.
+  Proper nouns, numbers and punctuation are not counted.
+
+## File formats
+
+**`oanc_wordfreq_written.csv`**: `lemma, pos, count, per_million, genres_present, n_magazine, n_academic, n_travel,
+n_government, n_fiction, n_letters`. `pos` is one of NOUN, VERB, ADJ, ADV, PREP, DET, PRON, CONJ, MODAL, PART, INTJ, EX.
+`per_million` is out of all counted tokens. `genres_present` is how many of the six genres contain the word.
+Rows with fewer than 3 occurrences are left out.
+
+**`oanc_wordfreq_spoken.csv`**: `word, count, per_million`. Lower-case word forms. Includes transcription fillers
+such as &quot;uh&quot; and &quot;um-hum&quot;. Words seen fewer than 5 times are left out.
+
+**`oanc_collocations.json`**: `{&quot;meta&quot;: {...}, &quot;entries&quot;: {lemma: {POS: {&quot;freq&quot;: n, relation: [[partner, count, logDice], ...]}}}}`.
+Relations by headword type:
+- noun: `adj` (adjective before it), `verb` (verb it is the object of), `noun_before`, `noun_after`, `prep_after`
+- verb: `noun_object`, `adv`, `prep_after` (includes particles, so phrasal verbs appear)
+- adj: `noun`, `adv`, `prep_after`
+- adv: `adj`, `verb`
+
+Partners are ranked by logDice = 14 + log2(2 * f(xy) / (f(x) + f(y))). Each pair needs at least 3 occurrences, each
+headword at least 25. The top 15 partners per relation are kept. Example: `entries[&quot;decision&quot;][&quot;NOUN&quot;][&quot;verb&quot;]`
+starts with `make`, `appeal`, `delay`.
+
+## Method and limits
+
+- Sentences split with NLTK&#x27;s Punkt model. Words tagged with NLTK&#x27;s averaged perceptron tagger. Lemmas come from
+  rules plus a corpus vocabulary check, with a table of irregular verbs and nouns. Nothing is hand-checked, so expect
+  tagging and lemma errors.
+- Relations are surface patterns: adjective directly before a noun; verb followed by up to three determiners,
+  adjectives or numbers and then a noun; noun directly before a noun; adverb directly next to an adjective or verb;
+  and a verb, adjective or noun directly followed by a preposition or particle.
+- A rough check against an academic collocation list of 2,813 pairs found 43% of them in the top 15 partners
+  (49% where the headword occurs in our counts). It is general-purpose, so it is weaker on academic phrases.
+- The counted text is about 3.9 million tokens, so counts for rare words are small. Treat counts under about 10 with care.
+
+## Rebuilding
+
+`build_oanc.py` is deterministic (two runs give identical files). It needs Python 3 and NLTK with the
+`averaged_perceptron_tagger` and `punkt_tab` data. Put it in a folder that contains the extracted OANC text at
+`text/OANC-GrAF/data/` (the `.txt` files from OANC_GrAF.zip) and run `python build_oanc.py`. The output files are
+written to the folder above it. A full build takes under a minute.
+Without optional `ngsl.json`, `nawl.json` and `tsl.json` word lists it skips one extra output and still builds the rest.
+
+
+The collective work is Copyright 2000-2018 by Kevin Atkinson as well
+as any of the copyrights mentioned below:
+
+  Copyright 2000-2018 by Kevin Atkinson
+
+  Permission to use, copy, modify, distribute and sell these word
+  lists, the associated scripts, the output created from the scripts,
+  and its documentation for any purpose is hereby granted without fee,
+  provided that the above copyright notice appears in all copies and
+  that both that copyright notice and this permission notice appear in
+  supporting documentation. Kevin Atkinson makes no representations
+  about the suitability of this array for any purpose. It is provided
+  &quot;as is&quot; without express or implied warranty.
+
+Alan Beale &lt;biljir@pobox.com&gt; also deserves special credit as he has,
+in addition to providing the 12Dicts package and being a major
+contributor to the ENABLE word list, given me an incredible amount of
+feedback and created a number of special lists (those found in the
+Supplement) in order to help improve the overall quality of SCOWL.
+
+The 10 level includes the 1000 most common English words (according to
+the Moby (TM) Words II [MWords] package), a subset of the 1000 most
+common words on the Internet (again, according to Moby Words II), and
+frequently class 16 from Brian Kelk&#x27;s &quot;UK English Wordlist
+with Frequency Classification&quot;.
+
+The MWords package was explicitly placed in the public domain:
+
+    The Moby lexicon project is complete and has
+    been place into the public domain. Use, sell,
+    rework, excerpt and use in any way on any platform.
+
+    Placing this material on internal or public servers is
+    also encouraged. The compiler is not aware of any
+    export restrictions so freely distribute world-wide.
+
+    You can verify the public domain status by contacting
+
+    Grady Ward
+    3449 Martha Ct.
+    Arcata, CA  95521-4884
+
+    grady@netcom.com
+    grady@northcoast.com
+
+The &quot;UK English Wordlist With Frequency Classification&quot; is also in the
+Public Domain:
+
+  Date: Sat, 08 Jul 2000 20:27:21 +0100
+  From: Brian Kelk &lt;Brian.Kelk@cl.cam.ac.uk&gt;
+
+  &gt; I was wondering what the copyright status of your &quot;UK English
+  &gt; Wordlist With Frequency Classification&quot; word list as it seems to
+  &gt; be lacking any copyright notice.
+
+  There were many many sources in total, but any text marked
+  &quot;copyright&quot; was avoided. Locally-written documentation was one
+  source. An earlier version of the list resided in a filespace called
+  PUBLIC on the University mainframe, because it was considered public
+  domain.
+
+  Date: Tue, 11 Jul 2000 19:31:34 +0100
+
+  &gt; So are you saying your word list is also in the public domain?
+
+  That is the intention.
+
+The 20 level includes frequency classes 7-15 from Brian&#x27;s word list.
+
+The 35 level includes frequency classes 2-6 and words appearing in at
+least 11 of 12 dictionaries as indicated in the 12Dicts package.  All
+words from the 12Dicts package have had likely inflections added via
+my inflection database.
+
+The 12Dicts package and Supplement is in the Public Domain.
+
+The WordNet database, which was used in the creation of the
+Inflections database, is under the following copyright:
+
+  This software and database is being provided to you, the LICENSEE,
+  by Princeton University under the following license.  By obtaining,
+  using and/or copying this software and database, you agree that you
+  have read, understood, and will comply with these terms and
+  conditions.:
+
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the
+  disclaimer, and that the same appear on ALL copies of the software,
+  database and documentation, including modifications that you make
+  for internal use or for distribution.
+
+  WordNet 1.6 Copyright 1997 by Princeton University.  All rights
+  reserved.
+
+  THIS SOFTWARE AND DATABASE IS PROVIDED &quot;AS IS&quot; AND PRINCETON
+  UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+  IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+  UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+  ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE
+  LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE ANY
+  THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+  The name of Princeton University or Princeton may not be used in
+  advertising or publicity pertaining to distribution of the software
+  and/or database.  Title to copyright in this software, database and
+  any associated documentation shall at all times remain with
+  Princeton University and LICENSEE agrees to preserve same.
+
+The 40 level includes words from Alan&#x27;s 3esl list found in version 4.0
+of his 12dicts package.  Like his other stuff the 3esl list is also in the
+public domain.
+
+The 50 level includes Brian&#x27;s frequency class 1, words appearing
+in at least 5 of 12 of the dictionaries as indicated in the 12Dicts
+package, and uppercase words in at least 4 of the previous 12
+dictionaries.  A decent number of proper names is also included: The
+top 1000 male, female, and Last names from the 1990 Census report; a
+list of names sent to me by Alan Beale; and a few names that I added
+myself.  Finally a small list of abbreviations not commonly found in
+other word lists is included.
+
+The name files form the Census report is a government document which I
+don&#x27;t think can be copyrighted.
+
+The file special-jargon.50 uses common.lst and word.lst from the
+&quot;Unofficial Jargon File Word Lists&quot; which is derived from &quot;The Jargon
+File&quot;.  All of which is in the Public Domain.  This file also contain
+a few extra UNIX terms which are found in the file &quot;unix-terms&quot; in the
+special/ directory.
+
+The 55 level includes words from Alan&#x27;s 2of4brif list found in version
+4.0 of his 12dicts package.  Like his other stuff the 2of4brif is also
+in the public domain.
+
+The 60 level includes all words appearing in at least 2 of the 12
+dictionaries as indicated by the 12Dicts package.
+
+The 70 level includes Brian&#x27;s frequency class 0 and the 74,550 common
+dictionary words from the MWords package.  The common dictionary words,
+like those from the 12Dicts package, have had all likely inflections
+added.  The 70 level also included the 5desk list from version 4.0 of
+the 12Dics package which is in the public domain.
+
+The 80 level includes the ENABLE word list, all the lists in the
+ENABLE supplement package (except for ABLE), the &quot;UK Advanced Cryptics
+Dictionary&quot; (UKACD), the list of signature words from the YAWL package,
+and the 10,196 places list from the MWords package.
+
+The ENABLE package, mainted by M\Cooper &lt;thegrendel@theriver.com&gt;,
+is in the Public Domain:
+
+  The ENABLE master word list, WORD.LST, is herewith formally released
+  into the Public Domain. Anyone is free to use it or distribute it in
+  any manner they see fit. No fee or registration is required for its
+  use nor are &quot;contributions&quot; solicited (if you feel you absolutely
+  must contribute something for your own peace of mind, the authors of
+  the ENABLE list ask that you make a donation on their behalf to your
+  favorite charity). This word list is our gift to the Scrabble
+  community, as an alternate to &quot;official&quot; word lists. Game designers
+  may feel free to incorporate the WORD.LST into their games. Please
+  mention the source and credit us as originators of the list. Note
+  that if you, as a game designer, use the WORD.LST in your product,
+  you may still copyright and protect your product, but you may *not*
+  legally copyright or in any way restrict redistribution of the
+  WORD.LST portion of your product. This *may* under law restrict your
+  rights to restrict your users&#x27; rights, but that is only fair.
+
+UKACD, by J Ross Beresford &lt;ross@bryson.demon.co.uk&gt;, is under the
+following copyright:
+
+  Copyright (c) J Ross Beresford 1993-1999. All Rights Reserved.
+
+  The following restriction is placed on the use of this publication:
+  if The UK Advanced Cryptics Dictionary is used in a software package
+  or redistributed in any form, the copyright notice must be
+  prominently displayed and the text of this document must be included
+  verbatim.
+
+  There are no other restrictions: I would like to see the list
+  distributed as widely as possible.
+
+The 95 level includes the 354,984 single words, 256,772 compound
+words, 4,946 female names and the 3,897 male names, and 21,986 names
+from the MWords package, ABLE.LST from the ENABLE Supplement, and some
+additional words found in my part-of-speech database that were not
+found anywhere else.
+
+Accent information was taken from UKACD.
+
+The VarCon package was used to create the American, British, Canadian,
+and Australian word list.  It is under the following copyright:
+
+  Copyright 2000-2016 by Kevin Atkinson
+
+  Permission to use, copy, modify, distribute and sell this array, the
+  associated software, and its documentation for any purpose is hereby
+  granted without fee, provided that the above copyright notice appears
+  in all copies and that both that copyright notice and this permission
+  notice appear in supporting documentation. Kevin Atkinson makes no
+  representations about the suitability of this array for any
+  purpose. It is provided &quot;as is&quot; without express or implied warranty.
+
+  Copyright 2016 by Benjamin Titze
+
+  Permission to use, copy, modify, distribute and sell this array, the
+  associated software, and its documentation for any purpose is hereby
+  granted without fee, provided that the above copyright notice appears
+  in all copies and that both that copyright notice and this permission
+  notice appear in supporting documentation. Benjamin Titze makes no
+  representations about the suitability of this array for any
+  purpose. It is provided &quot;as is&quot; without express or implied warranty.
+
+  Since the original words lists come from the Ispell distribution:
+
+  Copyright 1993, Geoff Kuenning, Granada Hills, CA
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+  1. Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+  3. All modifications to the source code must be clearly marked as
+     such.  Binary redistributions based on modified source code
+     must be clearly marked as modified versions in the documentation
+     and/or other materials provided with the distribution.
+  (clause 4 removed with permission from Geoff Kuenning)
+  5. The name of Geoff Kuenning may not be used to endorse or promote
+     products derived from this software without specific prior
+     written permission.
+
+  THIS SOFTWARE IS PROVIDED BY GEOFF KUENNING AND CONTRIBUTORS ``AS IS&#x27;&#x27; AND
+  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED.  IN NO EVENT SHALL GEOFF KUENNING OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+  OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+  HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+  LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+  OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+  SUCH DAMAGE.
+</pre></details></footer></html>
