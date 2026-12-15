@@ -7,6 +7,8 @@
 <title>The Word Machine | Garmise Game Arcade</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e1b;color:#f5ddb0;font:16px/1.5 system-ui,sans-serif}main{max-width:650px;margin:auto;padding:16px 12px 32px}a{color:#f5ddb0}.machine{background:linear-gradient(155deg,#304c48,#20332f);border:2px solid #bfa46d;border-radius:22px;padding:clamp(12px,4vw,26px);box-shadow:0 12px 30px #0005;margin-top:14px;text-align:center}h1{font-family:Georgia,serif;font-size:clamp(25px,6vw,38px);line-height:1.12;margin:6px 0 4px}.small{font-size:13px;color:#e2c58b}.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0 12px}.reel-label{font-size:12px;font-weight:bold;letter-spacing:1px}.window{margin-top:5px;border:4px solid #bfa46d;border-radius:8px;overflow:hidden;background:#f6efdd;color:#22342c}.fragment{padding:7px 2px;line-height:1.2;overflow-wrap:anywhere}.neighbor{color:#716957;font-size:clamp(12px,3vw,17px)}.center{border-block:1px solid #cbbda2;font-size:clamp(19px,5vw,32px);font-weight:bold;min-height:48px;display:grid;place-items:center}.meaning{font-size:13px;line-height:1.35;padding:8px 2px;overflow-wrap:anywhere}.word{font-family:Georgia,serif;font-weight:bold;font-size:clamp(24px,6vw,36px);overflow-wrap:anywhere;margin:16px 0}.controls{display:grid;gap:10px}button{font:inherit;font-weight:750;min-height:48px;border-radius:10px;cursor:pointer;touch-action:manipulation}#spin{background:#e2c58b;color:#172c29;border:1px solid #f5ddb0}#reveal{background:transparent;border:1px solid #bfa46d;color:#f5ddb0}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}.instructions{text-align:left;background:#172b27;border-radius:12px;padding:14px;margin-top:18px}.instructions h2{font-size:17px;margin:0 0 6px}.instructions p{margin:4px 0;font-size:14px;color:#efdfbf}[hidden]{display:none!important}
+
+.dictionary{text-align:left}.dictionary h2{font-family:Georgia,serif;font-size:26px;margin:0 0 6px}.dictionary label{display:block;margin-top:12px;font-weight:700}.dictionary input,.dictionary textarea{display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid #bfa46d;background:#f6efdd;color:#22342c;font:inherit}.dictionary textarea{resize:vertical}.dictionary button,#save-word{background:#e2c58b;color:#172c29;border:1px solid #f5ddb0;width:100%;margin-top:10px}.dictionary #refresh-entries{background:transparent;color:#f5ddb0}.entry{padding:12px 0;border-bottom:1px solid #bfa46d66;overflow-wrap:anywhere}.entry h3,.entry p{margin:0 0 4px}.entry .example{font-style:italic;color:#e2c58b}
 </style>
 </head>
 <body><main>
@@ -18,8 +20,25 @@
 <div class="reels" id="reels"></div>
 <div id="word" class="word" aria-live="polite">unilumize</div>
 <div class="controls"><button id="spin" type="button">Pull the lever</button><button id="reveal" type="button" aria-expanded="false">Reveal fragment meanings</button></div>
+<button id="save-word" type="button">Save this word</button>
 <p class="small">Invent a definition. Continue the story. · Spins: <span id="count">0</span></p>
 <div class="instructions"><h2>How to play</h2><p>Spin the three reels to combine a prefix, a root and a suffix. Invent a definition using the meanings of all three fragments. Then use your new word in a sentence or add it to a story you are telling together.</p><p>Some combinations may already be words. You can invent a new meaning, too. There is no money, score or wager.</p></div>
+</section>
+<section class="machine dictionary" id="dictionary" aria-labelledby="dictionary-title">
+<h2 id="dictionary-title">Dictionary of Invented Words</h2>
+<p>Paste your good words here! Share a clever definition or sentence with other players.</p>
+<form id="dictionary-form">
+<label for="entry-word">Invented word</label><input id="entry-word" required minlength="2" maxlength="60" pattern="[A-Za-z][A-Za-z\-]*" autocomplete="off" placeholder="Unilumize">
+<label for="entry-definition">Definition</label><textarea id="entry-definition" required minlength="3" maxlength="300" rows="3" placeholder="What does your new word mean?"></textarea>
+<label for="entry-example">Example sentence (optional)</label><textarea id="entry-example" maxlength="300" rows="2" placeholder="Use it in a story!"></textarea>
+<p class="small">No names or personal information, please. Submissions are reviewed before appearing in the shared dictionary.</p>
+<button id="submit-entry" type="submit">Submit to the dictionary</button>
+<p id="submit-status" role="status"></p>
+</form>
+<hr>
+<h2>Shared discoveries</h2>
+<button id="refresh-entries" type="button">Refresh dictionary</button>
+<p id="list-status" role="status"></p><div id="entries"></div>
 </section>
 </main>
 <script>
@@ -40,12 +59,58 @@ function finish(){reels.forEach((_,i)=>paint(i));byId("word").textContent=reels.
 spin.addEventListener("click",()=>{
 const targets=reels.map(r=>Math.floor(Math.random()*r.words.length));shown=false;count++;reveal.setAttribute("aria-expanded","false");reveal.textContent="Reveal fragment meanings";
 if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){indices=targets;finish();return;}
-spin.disabled=true;reveal.disabled=true;byId("word").textContent="Spinning…";
+spin.disabled=true;reveal.disabled=true;byId("save-word").disabled=true;byId("word").textContent="Spinning…";
 let tick=0;const stops=[9,13,17];const timer=setInterval(()=>{
 tick++;reels.forEach((r,i)=>{if(tick<=stops[i]){indices[i]=tick===stops[i]?targets[i]:(indices[i]+1)%r.words.length;paint(i);}});
-if(tick>=stops[2]){clearInterval(timer);finish();spin.disabled=false;reveal.disabled=false;}
+if(tick>=stops[2]){clearInterval(timer);finish();spin.disabled=false;reveal.disabled=false;byId("save-word").disabled=false;}
 },70);
 });
 reveal.addEventListener("click",()=>{shown=!shown;finish();});
 finish();
+
+const API="https://isaedxdltmtbvwrxqtyp.supabase.co/rest/v1";
+const publicKey="sb_publishable_HPTzU0pMb2bdaKCyKoTG1A_nuJgkEeO";
+async function request(path,options={}){
+  const response=await fetch(API+path,{...options,headers:{apikey:publicKey,"Content-Type":"application/json",...(options.headers||{})}});
+  if(!response.ok){
+    const err=await response.json().catch(()=>({}));
+    const e=new Error("Dictionary request failed");e.code=err.code;e.detail=err.message;throw e;
+  }
+  return response;
+}
+const form=byId("dictionary-form"),submit=byId("submit-entry"),submitStatus=byId("submit-status");
+byId("save-word").addEventListener("click",()=>{
+  byId("entry-word").value=reels.map((r,i)=>r.words[indices[i]]).join("");
+  byId("entry-definition").focus();byId("dictionary").scrollIntoView({block:"start"});
+});
+form.addEventListener("submit",async event=>{
+  event.preventDefault();submit.disabled=true;submitStatus.textContent="Submitting…";
+  const p_word=byId("entry-word").value.trim(),p_definition=byId("entry-definition").value.trim(),p_example=byId("entry-example").value.trim();
+  try{
+    await request("/rpc/submit_word_machine_entry",{method:"POST",body:JSON.stringify({p_word,p_definition,p_example})});
+    form.reset();submitStatus.textContent="Thank you! Your word was submitted for review.";
+  }catch(e){
+    submitStatus.textContent=e.code==="23505"?"That word and definition have already been submitted.":e.detail?.includes("Submission limit")?"The submission limit has been reached. Please try again later.":"Unable to submit right now. Your text is still here; please try again later.";
+  }finally{submit.disabled=false;}
+});
+async function loadEntries(){
+  const status=byId("list-status"),list=byId("entries"),refresh=byId("refresh-entries");
+  refresh.disabled=true;status.textContent="Loading shared discoveries…";
+  try{
+    const res=await request("/word_machine_dictionary?select=word,definition,example,created_at&approved=eq.true&order=created_at.desc&limit=100");
+    const rows=await res.json();list.replaceChildren();
+    for(const row of rows){
+      const article=document.createElement("article");article.className="entry";
+      const title=document.createElement("h3");title.textContent=row.word;
+      const definition=document.createElement("p");definition.textContent=row.definition;
+      article.append(title,definition);
+      if(row.example){const example=document.createElement("p");example.className="example";example.textContent=row.example;article.append(example);}
+      list.append(article);
+    }
+    status.textContent=rows.length?("Showing "+rows.length+" most recent approved discoveries."):"No published words yet. Be the first to contribute!";
+  }catch{status.textContent="The shared dictionary is temporarily unavailable. You can still play the Word Machine.";}
+  finally{refresh.disabled=false;}
+}
+byId("refresh-entries").addEventListener("click",loadEntries);
+loadEntries();
 </script></body></html>
