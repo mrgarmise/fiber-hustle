@@ -31,7 +31,7 @@
 <label for="entry-word">Invented word</label><input id="entry-word" required minlength="2" maxlength="60" pattern="[A-Za-z][A-Za-z\-]*" autocomplete="off" placeholder="Unilumize">
 <label for="entry-definition">Definition</label><textarea id="entry-definition" required minlength="3" maxlength="300" rows="3" placeholder="What does your new word mean?"></textarea>
 <label for="entry-example">Example sentence (optional)</label><textarea id="entry-example" maxlength="300" rows="2" placeholder="Use it in a story!"></textarea>
-<p class="small">No names or personal information, please. Submissions are reviewed before appearing in the shared dictionary.</p>
+<p class="small">No names or personal information, please. Words are published automatically; advertisements, spam and identity-based hate are not allowed.</p>
 <button id="submit-entry" type="submit">Submit to the dictionary</button>
 <p id="submit-status" role="status"></p>
 </form>
@@ -88,9 +88,9 @@ form.addEventListener("submit",async event=>{
   const p_word=byId("entry-word").value.trim(),p_definition=byId("entry-definition").value.trim(),p_example=byId("entry-example").value.trim();
   try{
     await request("/rpc/submit_word_machine_entry",{method:"POST",body:JSON.stringify({p_word,p_definition,p_example})});
-    form.reset();submitStatus.textContent="Thank you! Your word was submitted for review.";
+    form.reset();submitStatus.textContent="Your word has been published!"; await loadEntries();
   }catch(e){
-    submitStatus.textContent=e.code==="23505"?"That word and definition have already been submitted.":e.detail?.includes("Submission limit")?"The submission limit has been reached. Please try again later.":"Unable to submit right now. Your text is still here; please try again later.";
+    submitStatus.textContent=e.code==="23505"?"That word and definition have already been submitted.":e.detail?.startsWith("Moderation:")?"Your submission was blocked by the automatic spam or hate filter. Please revise it and try again.":e.detail?.includes("Submission limit")?"The submission limit has been reached. Please try again later.":"Unable to submit right now. Your text is still here; please try again later.";
   }finally{submit.disabled=false;}
 });
 async function loadEntries(){
@@ -107,7 +107,7 @@ async function loadEntries(){
       if(row.example){const example=document.createElement("p");example.className="example";example.textContent=row.example;article.append(example);}
       list.append(article);
     }
-    status.textContent=rows.length?("Showing "+rows.length+" most recent approved discoveries."):"No published words yet. Be the first to contribute!";
+    status.textContent=rows.length?("Showing "+rows.length+" most recent published discoveries."):"No published words yet. Be the first to contribute!";
   }catch{status.textContent="The shared dictionary is temporarily unavailable. You can still play the Word Machine.";}
   finally{refresh.disabled=false;}
 }
