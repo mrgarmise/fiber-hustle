@@ -1,0 +1,8 @@
+Release v1 validation, 2026-12-30:
+- 4,742 prefix forms, 22,648 roots/combining forms/lexical bases, 11,377 suffix forms; 28 source languages.
+- 33,834,988,100,130,479,595,460,198,368 reel configurations (not necessarily distinct words).
+- Independently decoded all 40 gzip/base64 meaning shards and checked their ordered records against the forms index; no missing slots, no duplicate selection forms within any category.
+- Browser tests in headless Chromium at 390px and 1280px: 20 spins each without any network requests after initial index load; spin counter, per-reel lock, clear optionals (mandatory root preserved), lazy meaning reveal and cache, copy, local discovery, note persistence on reload, removal, individual spin, no horizontal overflow or page JavaScript errors.
+- Animated spin (without reduced motion) and separate arcade links also passed.
+- Tested lexical base canonical-form screening: sponsors, combated, depopulated, dogs, walked, walking excluded as inflected forms; sponsor, combat, depopulate, walk retained.
+- Raw source captures kept out of publication. Four candidate source endpoints returned 404; details and exclusions recorded in sources.json.
