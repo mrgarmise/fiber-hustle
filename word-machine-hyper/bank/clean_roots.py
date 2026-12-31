@@ -31,7 +31,7 @@ def cleanup(pools, source, surface, link):
     original={k:set(v) for k,v in pools.items()}
     original_root_rows=dict(pools['root'])
     seeded={k:{w for w,rows in v.items() if any(row[2].startswith('original Word Machine') for row in rows)} for k,v in pools.items()}
-    explicit=collections.defaultdict(set); morph=collections.defaultdict(set); defs=collections.defaultdict(list); inflections=collections.defaultdict(set)
+    explicit=collections.defaultdict(set); morph=collections.defaultdict(set); defs=collections.defaultdict(list); inflections=collections.defaultdict(set); gloss_inflections=collections.defaultdict(set); morph_all=collections.defaultdict(set); compounds=collections.defaultdict(set)
     # Independently attested lexical meanings can distinguish short-affix homographs.
     protect={'butter','vapor','understand','uncle','father','mother','sister','winter','water','happy'}
     audit={k:{} for k in pools}; added={}; conflicts=[]; omitted={}
@@ -39,6 +39,13 @@ def cleanup(pools, source, surface, link):
         if d.get('lang')!='English':continue
         w=norm(d.get('word')); pos=d.get('pos','')
         if not w:continue
+        # Simple Wiktionary often expresses inflection through glosses rather than form_of metadata.
+        for sense in d.get('senses',[]):
+            for g in sense.get('glosses',[]):
+                inf=re.match(r'^(?:the |a )?(?:past tense(?: and past participle)?|past participle|present participle|third[- ]person singular(?: present tense)?|plural|comparative|superlative)(?: form)? of ([A-Za-z][A-Za-z-]*)[.!]?(?:$|\s)',g.strip(),re.I)
+                if inf:
+                    b=norm(inf.group(1))
+                    if b and b!=w:gloss_inflections[w].add(b)
         # Independent lexical definitions for documented missing bases.
         for s in d.get('senses',[]):
             for entry in s.get('form_of',[]):
@@ -51,6 +58,10 @@ def cleanup(pools, source, surface, link):
                 break
         for t in d.get('etymology_templates',[]):
             c=components(t,True); name=t.get('name')
+            if name=='compound':
+                a=t.get('args',{}); pieces=tuple(norm(a[k]) for k in sorted((k for k in a if k.isdigit()),key=int) if a[k] not in {'en','English',''})
+                if len(pieces)>=2 and all(pieces):compounds[w].add(pieces)
+                continue
             if name=='ety-prefix' and len(c)==2: base=c[1]
             elif name=='ety-suffix' and len(c)==2: base=c[0]
             elif name=='ety-affix' and len(c)==3:base=c[1]
@@ -65,6 +76,11 @@ def cleanup(pools, source, surface, link):
     for row in csv.reader(f.open(),delimiter='\t'):
         if len(row)!=6:continue
         b,w,_,_,m,t=row; b,w,m=norm(b),norm(w),norm(m)
+        # Complete graph also includes intermediate forms absent from the original bank,
+        # and the documented -ion -> -ive stem alternation (e.g. argumentative).
+        if t in ('prefix','suffix') and b and w and m and m in original[t]:
+            extended=matches(b,w,m,t) or (t=='suffix' and m=='ive' and b.endswith('ion') and w==b[:-3]+m)
+            if extended:morph_all[w].add((b,m,t))
         if matches(b,w,m,t) and m in original[t] and (b in defs or any(b in v for v in original.values())):
             morph[w].add((b,m,t))
     # Graph resolution: direct dictionary analyses outrank corroborating MorphyNet;
@@ -198,9 +214,14 @@ def cleanup(pools, source, surface, link):
         while b in audit['root'] and b not in seen:
             seen.add(b);b=audit['root'][b]['base']
         v['base']=b
+    from deep_cull import deep_cull
+    refinement=deep_cull(pools,original,original_root_rows,seeded,protect,explicit,morph_all,defs,compounds,gloss_inflections,audit,omitted)
+    for b in refinement['newly_added']:added[b]='independent English definition (extended cleanup)'
+    added={b:why for b,why in added.items() if b in pools['root']}
+    conflicts=[w for w in conflicts if w in pools['root']]
     assert not (set(audit['root']) & set(pools['root']))
-    assert all(v['base'] in pools['root'] or v['base'] in omitted for v in audit['root'].values())
+    assert all((v['base'] in pools['root'] or v['base'] in omitted) if v['base'] else all(b in pools['root'] or b in omitted for b in v.get('parts',[])) for v in audit['root'].values())
     assert all(not (set(audit[k]) & set(pools[k])) for k in pools)
-    report={'removed':{k:len(v) for k,v in audit.items()},'added_roots':len(added),'unverified_bases_not_added':len(omitted),'ambiguous_roots_retained':len(conflicts),'retained_connecting_vowel_forms':True,'examples':{k:dict(list(sorted(v.items()))[:12]) for k,v in audit.items()}}
+    report={'removed':{k:len(v) for k,v in audit.items()},'added_roots':len(added),'unverified_bases_not_added':len(omitted),'ambiguous_roots_retained':len(conflicts),'retained_connecting_vowel_forms':True,'extended_cleanup':refinement,'examples':{k:dict(list(sorted(v.items()))[:12]) for k,v in audit.items()}}
     data={'summary':report,'removed':audit,'added':added,'omitted_unverified_bases':omitted,'ambiguous_roots_retained':conflicts}
     return data,{'name':'morphynet_english_derivational','url':'https://raw.githubusercontent.com/kbatsuren/MorphyNet/main/eng/eng.derivational.v1.tsv','sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'raw_bytes':f.stat().st_size,'source_records':sum(1 for _ in f.open()),'license':'CC BY-SA 3.0','attribution':'K. Batsuren, G. Bella, F. Giunchiglia, MorphyNet (2021), https://github.com/kbatsuren/MorphyNet'}
