@@ -10,13 +10,14 @@ shard_size=1000
 pools={k:collections.defaultdict(list) for k in ('prefix','root','suffix')}
 rejects=collections.Counter(); source_stats=collections.Counter(); language_stats=collections.Counter()
 marker='-*‐‑‒–—−﹣－'
-# All Unicode letters/marks are permitted; reconstruction/edge affix notation is removed from the spin spelling.
+# Only documented English forms in Latin script are playable; English loans may retain accents.
 def surface(raw,kind,lang):
+ if lang!='English':return None
  w=ud.normalize('NFC',raw.strip()).strip(marker)
- if kind=='root' and lang=='Hebrew':w=w.replace('־','').replace('-','')
  if not w or len(w)>50 or not any(ud.category(c).startswith('L') for c in w):return None
  if any(not (ud.category(c)[0] in 'LM' or c in "'-’") for c in w):return None
  if not w[0].isalpha():return None
+ if any(ud.category(c).startswith('L') and 'LATIN' not in ud.name(c,'') for c in w):return None
  # Casefold comparison is intentionally not used for display; lexical case variants collapse in selection.
  return w.lower()
 def trim(txt,n):
@@ -28,8 +29,7 @@ def link(word,lang,simple):
 def add(pool,form,row,src):
  if row not in pools[pool][form]:pools[pool][form].append(row);source_stats[src]+=1;language_stats[row[1]]+=1
 srcs=[['prefixes','https://kaikki.org/dictionary/English/pos-prefix/kaikki.org-dictionary-English-by-pos-prefix.jsonl'],['suffixes','https://kaikki.org/dictionary/English/pos-suffix/kaikki.org-dictionary-English-by-pos-suffix.jsonl']]
-for x in json.loads((source/'download_results.json').read_text()):
- if x[2]:srcs.append(x[:2])
+srcs.append(['simple_english','https://kaikki.org/simplewiktionary/English/kaikki.org-dictionary-English.jsonl'])
 manifest=[]
 for key,url in srcs:
  f=source/(key+'.jsonl');simple=key=='simple_english';stats_before=source_stats[key];lines=0
@@ -38,6 +38,7 @@ for key,url in srcs:
  with f.open('rb') as handle:
   for rawline in handle:
    lines+=1;digest.update(rawline);d=json.loads(rawline);pos=d.get('pos','');lang=d.get('lang','');raw=d.get('word','')
+   if lang!='English':rejects['non-English source language']+=1;continue
    if simple:
     if pos not in ('noun','verb','adj') or lang!='English':rejects['non-lexical-base POS']+=1;continue
     pool='root';kind={'noun':'lexical base (noun)','verb':'lexical base (verb)','adj':'lexical base (adjective)'}[pos]
@@ -65,12 +66,7 @@ for key,url in srcs:
    gloss=trim(' / '.join(glosses[:2]),260);etym=trim(d.get('etymology_text',''),180) if not simple else ''
    row=[raw,lang,kind,gloss,link(raw,lang,simple),etym]
    add(pool,w,row,key)
-   # Only actual explicitly marked romanizations, not guessed transliterations.
-   if not simple:
-    for form in d.get('forms',[]):
-     if 'romanization' not in form.get('tags',[]):continue
-     roman=form.get('form','');rw=surface(roman,pool,lang)
-     if rw and rw!=w:add(pool,rw,[raw+' ('+roman+')',lang,kind+' — romanized',gloss,row[4],etym],key)
+
  manifest.append({'name':key,'url':url,'sha256':digest.hexdigest(),'raw_bytes':f.stat().st_size,'source_records':lines,'retained_rows':source_stats[key]-stats_before})
 # Curated, owner-provided original game seed. Each is a single distinct source record.
 seed={
@@ -82,15 +78,15 @@ for pool,(words,meanings) in seed.items():
 # Protect against order-dependent normalization: sort both forms and rows.
 def dump(path,data):path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
 for old in list(out.glob('*.json'))+list(out.glob('*.b64')):old.unlink()
-version_dir=out/'v1';version_dir.mkdir(exist_ok=True)
+version_dir=out/'v2';version_dir.mkdir(exist_ok=True)
 for old in version_dir.glob('*'):old.unlink()
 forms={k:sorted(v) for k,v in pools.items()};sizes={k:len(v) for k,v in forms.items()};language_set=sorted(language_stats)
-dump(version_dir/'forms.json',{'version':1,'shardSize':shard_size,'pools':forms,'languages':len(language_set)})
+dump(version_dir/'forms.json',{'version':2,'shardSize':shard_size,'pools':forms,'languages':len(language_set)})
 for k,words in forms.items():
  for offset in range(0,len(words),shard_size):
   data=json.dumps([sorted(pools[k][w]) for w in words[offset:offset+shard_size]],ensure_ascii=False,separators=(',',':')).encode('utf8')
   (version_dir/f'{k}-{offset//shard_size}.b64').write_bytes(base64.b64encode(gzip.compress(data,compresslevel=9,mtime=0)))
 p,r,s=(sizes[x] for x in ('prefix','root','suffix'));count=(p+1)**2*(r+1)**2*r*(s+1)**2
-report={'version':1,'retrieved':'2026-12-30','license':'CC BY-SA 4.0 (Wiktionary-derived data); original Word Machine seed from owner-provided game','source_notice':'Selected normalized forms, first two available glosses, excerpted etymology, source links; full entries and history via source links. English edition data is extracted by Kaikki/Wiktextract; Simple English Wiktionary supplies lexical bases, not necessarily bound roots. Romanizations included only when explicitly tagged. Original seed is curated game data.','sources':manifest,'languages':language_set,'language_rows':dict(language_stats),'unique_forms':sizes,'reel_configurations':str(count),'rejections':dict(rejects),'failed_sources':[x for x in json.loads((source/'download_results.json').read_text()) if not x[2]]}
+report={'version':2,'retrieved':'2026-12-30','license':'CC BY-SA 4.0 (Wiktionary-derived data); original Word Machine seed from owner-provided game','source_notice':'Selected normalized forms, first two available glosses, excerpted etymology, source links; full entries and history via source links. English edition data is extracted by Kaikki/Wiktextract; Simple English Wiktionary supplies lexical bases, not necessarily bound roots. Only English-language entries using Latin-script letters are eligible. English borrowings retain documented spellings and etymologies. Original seed is curated game data.','sources':manifest,'languages':language_set,'language_rows':dict(language_stats),'unique_forms':sizes,'reel_configurations':str(count),'rejections':dict(rejects),'scope':'English only; Latin-script English forms (including documented accents); no foreign-language entries or transliterations','failed_sources':[]}
 dump(out/'sources.json',report)
 print(json.dumps({'counts':sizes,'languages':len(language_set),'configurations':str(count),'source_records':sum(x['source_records'] for x in manifest),'shards':len(list(version_dir.glob('*.b64'))),'raw_bytes':sum(x.stat().st_size for x in out.rglob('*') if x.is_file()),'forms_bytes':(version_dir/'forms.json').stat().st_size,'largest_shard':max(x.stat().st_size for x in version_dir.glob('*.b64')),'rejections':dict(rejects)},ensure_ascii=False,indent=2))
