@@ -75,18 +75,23 @@ seed={
 'suffix':(['ize','ism','ist','able','al','ity','ous','ic','ive','ance','ence','ment','tion','oid','ology','scope','meter','less','ful','er','arium','ette','osis','genic'],['make or become','practice or system','person associated with','capable of','relating to','state or quality','full of','relating to','having a tendency','state or action','state or quality','result or process','action or process','resembling','study of','viewing instrument','measuring instrument','without','full of','person or device','place or container','small version','condition','producing or originating'])}
 for pool,(words,meanings) in seed.items():
  for w,g in zip(words,meanings):add(pool,w,[w,'English','original Word Machine '+('combining form' if pool=='root' else pool),g,'',''],'original-game')
+from clean_roots import cleanup
+cleanup_data, morph_source=cleanup(pools,source,surface,link)
+manifest.append(morph_source)
+language_stats=collections.Counter(row[1] for pool in pools.values() for rows in pool.values() for row in rows)
 # Protect against order-dependent normalization: sort both forms and rows.
 def dump(path,data):path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
 for old in list(out.glob('*.json'))+list(out.glob('*.b64')):old.unlink()
-version_dir=out/'v2';version_dir.mkdir(exist_ok=True)
+version_dir=out/'v3';version_dir.mkdir(exist_ok=True)
 for old in version_dir.glob('*'):old.unlink()
 forms={k:sorted(v) for k,v in pools.items()};sizes={k:len(v) for k,v in forms.items()};language_set=sorted(language_stats)
-dump(version_dir/'forms.json',{'version':2,'shardSize':shard_size,'pools':forms,'languages':len(language_set)})
+dump(version_dir/'forms.json',{'version':3,'shardSize':shard_size,'pools':forms,'languages':len(language_set)})
 for k,words in forms.items():
  for offset in range(0,len(words),shard_size):
   data=json.dumps([sorted(pools[k][w]) for w in words[offset:offset+shard_size]],ensure_ascii=False,separators=(',',':')).encode('utf8')
   (version_dir/f'{k}-{offset//shard_size}.b64').write_bytes(base64.b64encode(gzip.compress(data,compresslevel=9,mtime=0)))
 p,r,s=(sizes[x] for x in ('prefix','root','suffix'));count=(p+1)**2*(r+1)**2*r*(s+1)**2
-report={'version':2,'retrieved':'2026-12-30','license':'CC BY-SA 4.0 (Wiktionary-derived data); original Word Machine seed from owner-provided game','source_notice':'Selected normalized forms, first two available glosses, excerpted etymology, source links; full entries and history via source links. English edition data is extracted by Kaikki/Wiktextract; Simple English Wiktionary supplies lexical bases, not necessarily bound roots. Only English-language entries using Latin-script letters are eligible. English borrowings retain documented spellings and etymologies. Original seed is curated game data.','sources':manifest,'languages':language_set,'language_rows':dict(language_stats),'unique_forms':sizes,'reel_configurations':str(count),'rejections':dict(rejects),'scope':'English only; Latin-script English forms (including documented accents); no foreign-language entries or transliterations','failed_sources':[]}
+report={'version':3,'retrieved':'2026-12-30','license':'CC BY-SA 4.0 (Wiktionary-derived data); original Word Machine seed from owner-provided game','source_notice':'Selected normalized forms, first two available glosses, excerpted etymology, source links; full entries and history via source links. English edition data is extracted by Kaikki/Wiktextract; Simple English Wiktionary supplies lexical bases, screened with documented English derivational relations from Wiktionary and MorphyNet. Unknown or disputed analyses are not treated as certain; legitimate combining-vowel variants are retained. Only English-language entries using Latin-script letters are eligible. English borrowings retain documented spellings and etymologies. Original seed is curated game data.','sources':manifest,'languages':language_set,'language_rows':dict(language_stats),'unique_forms':sizes,'reel_configurations':str(count),'rejections':dict(rejects),'scope':'English only; Latin-script English forms (including documented accents); no foreign-language entries or transliterations','failed_sources':[],'morphology_cleanup':cleanup_data['summary']}
 dump(out/'sources.json',report)
+(out/'root-cleanup-audit.b64').write_bytes(base64.b64encode(gzip.compress(json.dumps(cleanup_data,ensure_ascii=False,separators=(',',':')).encode(),compresslevel=9,mtime=0)))
 print(json.dumps({'counts':sizes,'languages':len(language_set),'configurations':str(count),'source_records':sum(x['source_records'] for x in manifest),'shards':len(list(version_dir.glob('*.b64'))),'raw_bytes':sum(x.stat().st_size for x in out.rglob('*') if x.is_file()),'forms_bytes':(version_dir/'forms.json').stat().st_size,'largest_shard':max(x.stat().st_size for x in version_dir.glob('*.b64')),'rejections':dict(rejects)},ensure_ascii=False,indent=2))
